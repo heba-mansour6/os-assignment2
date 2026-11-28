@@ -1,0 +1,49 @@
+OS ASSIGNMENT 2 - ANSWERS
+
+EXERCISE 1: fork() (process_creation.c)
+fork() creates a new process (the child) that is a copy of the calling process (the parent).
+fork() is called once but returns twice:
+  - 0 in the child process
+  - the child's PID (> 0) in the parent process
+  - -1 if the fork failed
+The program checks the returned value, so the child prints "This is the child process"
+and the parent prints "This is the parent process", each with its own PID from getpid().
+The order of the two lines can change because the scheduler decides which runs first.
+
+EXERCISES 2-4: Start, stop, pause and resume a process
+  - sleep 300 &        : runs sleep in the background.
+  - jobs               : lists the background jobs of the shell.
+  - ps aux | grep sleep: finds the PID of the sleep process.
+  - kill PID           : sends SIGTERM and ends the process.
+  - kill -STOP PID     : pauses the process.
+  - kill -CONT PID     : resumes the paused process.
+
+EXERCISE 5: The Linker (file1.c and file2.c)
+file1.c defines the function hello(). file2.c only declares hello() and calls it from main().
+Each file is compiled separately into an object file, then the linker joins them and connects
+the call in file2.c to the definition in file1.c. Output: "Hello from file1!".
+When I change the message in file1.c and recompile, the new message appears.
+If file1.c is left out of the gcc command, linking fails with "undefined reference to hello".
+
+What is the job of the Linker?
+The linker combines the object files and libraries into one executable. It resolves symbols
+(matches each used function or variable with its definition), assigns final memory addresses
+(relocation), merges the code and data sections, and links libraries either statically
+(copied into the program) or dynamically (referenced and loaded at run time).
+
+EXERCISE 6: The Loader (simple_program.c)
+The program prints a message using printf, which comes from the C library, not from my code.
+The ldd command shows the shared libraries loaded at run time:
+  - linux-vdso.so.1 (virtual library provided by the kernel)
+  - libc.so.6 (the C standard library that contains printf)
+  - ld-linux-x86-64.so.2 (the dynamic loader itself)
+
+What is the job of the Loader?
+The loader is the part of the operating system that prepares a program to run. It reads the
+executable file, creates the process memory space, maps the code, data and stack, loads the
+needed shared libraries (like libc.so.6), resolves the library function addresses, and then
+starts the program at its entry point.
+
+Linker vs Loader:
+The linker works at build time and creates the executable. The loader works at run time and
+puts the executable and its libraries in memory to run it.
