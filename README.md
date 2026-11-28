@@ -1,4 +1,4 @@
-# OS Assignment 2: Basic Forks and C Style Development
+# OS Assignment 2
 
 C programs for CSE233 (Operating Systems, Alamein University) covering process creation
 with fork(), process control from the shell, and the roles of the linker and loader.
