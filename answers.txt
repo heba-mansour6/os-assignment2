@@ -1,49 +1,110 @@
 OS ASSIGNMENT 2 - ANSWERS
 
-EXERCISE 1: fork() (process_creation.c)
+EXERCISE 1: Using fork() in C
+
 fork() creates a new process (the child) that is a copy of the calling process (the parent).
+
 fork() is called once but returns twice:
-  - 0 in the child process
-  - the child's PID (> 0) in the parent process
-  - -1 if the fork failed
-The program checks the returned value, so the child prints "This is the child process"
-and the parent prints "This is the parent process", each with its own PID from getpid().
-The order of the two lines can change because the scheduler decides which runs first.
+- 0 in the child process.
+- The child's PID (> 0) in the parent process.
+- -1 if the fork failed.
 
-EXERCISES 2-4: Start, stop, pause and resume a process
-  - sleep 300 &        : runs sleep in the background.
-  - jobs               : lists the background jobs of the shell.
-  - ps aux | grep sleep: finds the PID of the sleep process.
-  - kill PID           : sends SIGTERM and ends the process.
-  - kill -STOP PID     : pauses the process.
-  - kill -CONT PID     : resumes the paused process.
+The program checks the returned value:
+- If pid == 0, it prints "This is the child process".
+- If pid > 0, it prints "This is the parent process".
+- Otherwise, it prints "Fork failed!".
 
-EXERCISE 5: The Linker (file1.c and file2.c)
-file1.c defines the function hello(). file2.c only declares hello() and calls it from main().
-Each file is compiled separately into an object file, then the linker joins them and connects
-the call in file2.c to the definition in file1.c. Output: "Hello from file1!".
-When I change the message in file1.c and recompile, the new message appears.
-If file1.c is left out of the gcc command, linking fails with "undefined reference to hello".
+The program uses getpid() to display the process ID (PID).
+
+The order of the two output lines can change because either process may run first.
+
+
+EXERCISE 2: Starting Processes in the Background
+
+The & operator is used to start a process in the background.
+
+Command:
+sleep 300 &
+
+The jobs command lists the running background processes.
+
+
+EXERCISE 3: Stopping Processes
+
+The ps command is used to find the process ID (PID) of the sleep process.
+
+Command:
+ps aux | grep sleep
+
+The kill command is used to stop the process.
+
+Command:
+kill <PID>
+
+The ps command can be used again to verify that the process is no longer running.
+
+
+EXERCISE 4: Pausing and Resuming a Process
+
+To pause a process:
+
+kill -STOP <PID>
+
+To resume a process:
+
+kill -CONT <PID>
+
+
+EXERCISE 5: Role of the Linker
+
+Two separate C files are created: file1.c and file2.c.
+
+file1.c contains the hello() function, while file2.c declares and calls the hello() function from main().
+
+The two files are compiled and linked together using:
+
+gcc file1.c file2.c -o output_program
+
+The program is executed using:
+
+./output_program
+
+Output:
+Hello from file1!
+
+When the message in file1.c is changed and the program is recompiled, the new message appears in the output.
+
+This shows that the linker connects the function call in file2.c to its definition in file1.c.
+
 
 What is the job of the Linker?
-The linker combines the object files and libraries into one executable. It resolves symbols
-(matches each used function or variable with its definition), assigns final memory addresses
-(relocation), merges the code and data sections, and links libraries either statically
-(copied into the program) or dynamically (referenced and loaded at run time).
 
-EXERCISE 6: The Loader (simple_program.c)
-The program prints a message using printf, which comes from the C library, not from my code.
-The ldd command shows the shared libraries loaded at run time:
-  - linux-vdso.so.1 (virtual library provided by the kernel)
-  - libc.so.6 (the C standard library that contains printf)
-  - ld-linux-x86-64.so.2 (the dynamic loader itself)
+The linker combines object files and libraries into one executable file. It connects function calls and variables used in one file to their definitions in other files.
+
+
+EXERCISE 6: Role of the Loader
+
+A simple C program is created using printf().
+
+The program is compiled using:
+
+gcc simple_program.c -o simple_program
+
+The ldd command is used to list the dynamic libraries:
+
+ldd simple_program
+
+The output identifies the shared libraries that are dynamically loaded when the program runs:
+- linux-vdso.so.1: A virtual library provided by the kernel.
+- libc.so.6: The C standard library that contains printf().
+- ld-linux-x86-64.so.2: The dynamic loader itself.
+
 
 What is the job of the Loader?
-The loader is the part of the operating system that prepares a program to run. It reads the
-executable file, creates the process memory space, maps the code, data and stack, loads the
-needed shared libraries (like libc.so.6), resolves the library function addresses, and then
-starts the program at its entry point.
+
+The loader is the part of the operating system that prepares a program to run. It reads the executable file, creates the process memory space, maps the code, data and stack, loads the needed shared libraries (like libc.so.6), resolves the library function addresses, and then starts the program at its entry point.
+
 
 Linker vs Loader:
-The linker works at build time and creates the executable. The loader works at run time and
-puts the executable and its libraries in memory to run it.
+
+The linker works at build time and creates the executable. The loader works at run time and puts the executable and its libraries in memory to run it.
